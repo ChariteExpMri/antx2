@@ -1,5 +1,5 @@
 ## **ANTx2 Modifications**
- &#x1F34E; last modification:   26 Nov 2026 (19:46:43)  
+ &#x1F34E; last modification:   30 Nov 2026 (13:22:41)  
     
  &#8658; Respository: <a href= "https://github.com/ChariteExpMri/antx2">GitHub:github.com/ChariteExpMri/antx2</a>   
  &#8658; Tutorials: <a href= "https://chariteexpmri.github.io/antxdoc/">https://chariteexpmri.github.io/antxdoc/</a>   
@@ -7,6 +7,10 @@
     
     
 ------------------  
+  &#x1F535;   <ins>**30 Nov 2026 (13:22:41)**</ins>  
+  __[DWI-processing on BIH-HPC]__: added script to SNIPS to export DWI-data and bash-script to BIH-HPC  
+  --> see: type snips, than on left side see pipeline/DWI-analysis EXPORT TO BIH-HPC  
+<!---->
   &#x1F535;   <ins>**26 Nov 2026 (19:46:43)**</ins>  
   bigfix: chicken-registration  
 <!---->

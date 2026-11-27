@@ -1260,6 +1260,9 @@
 % #gw -->  access via link : https://drive.google.com/drive/u/1/folders/1q5XOOVLvUYLqYsQJLqNRF7OK8fNwYhI9
 % #wb 26 Nov 2026 (19:46:43)
 % bigfix: chicken-registration
+% #wb 30 Nov 2026 (13:22:41)
+% [DWI-processing on BIH-HPC]: added script to SNIPS to export DWI-data and bash-script to BIH-HPC
+% --> see: type snips, than on left side see pipeline/DWI-analysis EXPORT TO BIH-HPC
 % 
 % 
 % 

@@ -1092,7 +1092,8 @@ elseif strcmp(task,'showSourcefile')
         a=preadfile(F1); a=a.all;
         
         w1=regexpi2(a,t1);
-        w2=regexpi2(a,t2);
+        %w2=regexpi2(a,t2);
+        w2=find(~cellfun(@isempty,strfind(a,t2)));
         if ~isempty(w2)
             w2= w2-1;
         end

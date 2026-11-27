@@ -2803,6 +2803,384 @@ disp('Done!');
 
 %% #################################################
 % pipeline
+% DWI-analysis EXPORT TO BIH-HPC:  script to transfer files to BIH-HPC & create starterscript(s) on local HPC-folder
+% USE THIS FILE IF YOU WORK ON BIH-HPC (BIH-HEALTH) NOT CHARITE-HPC
+% ==============================================
+%%   export DWI-data to BIH-HPC
+% ===============================================
+%% ==================================================================
+%% CHANGE the following parameter:
+% -------------
+% [1] HPC_hostname            :name of HPC-hostName
+% [2] paHPCstudy_asW          :HPC-TARGET-PATH for this study, such as "M:\Imaging\DTI\AG_Mueller_Mainz_revis"
+% [3] painDat                 :INPUT-DATA-PATH of form ["studypath"+"DTI_export4mrtrix"], such as: "H:\Daten-2\Imaging\Paul\data1\AG_Mueller_Mainz_revis\DTI_export4mrtrix"
+% [4] bash.jobName            :shortname of the job, such as "mue"
+% [5] p.animals   (check)     :use 'all' to export all animals or use indices for specific animals [1,2,3...] ...animals are copied to HPC-TARGET-PATH
+% [6] p.start_shfile          :starting shellscript, check species and inserted the adaquate shellscript
+%% ==============================================
+
+clear; warning off;
+
+%% ==================================================================
+%% variable paramter-settings (please modify accordingly)
+%% #r  __MANDATORY INPUTS___
+%% ==================================================================
+%% FOR CHARITE: only the following paramter have to be set/checked:
+% -------------
+% [1] HPC_hostname            :name of HPC-hostName
+% [2] paHPCstudy_asW          :HPC-TARGET-PATH for this study, such as "X:\Imaging\Paul_DTI\_test_AG_Wulczyn"
+% [3] painDat                 :INPUT-DATA-PATH of form ["studypath"+"DTI_export4mrtrix"], such as: "H:\Daten-2\Imaging\AG_Wulczyn\Arpp21_Nov2022\DTI_export4mrtrix"
+% [4] bash.jobName            :shortname of the job, such as "wulc"
+% [5] p.animals   (check)     :use 'all' to export all animals or use indices for specific animals [1,2,3...] ...animals are copied to HPC-TARGET-PATH
+% [6] p.start_shfile          :starting shellscript, check species and inserted the adaquate shellscript
+%% ==============================================
+
+%% -------------[HPC-Hostname]-------------------------------------------------------------
+% p.HPC_hostname   = 's-sc-frontend2.charite.de'                                    ; % charite-HPC  
+p.HPC_hostname     = 'hpc-login-1-public.cubi.bihealth.org'                           ; % BIH-HPC-hostname
+%% -------------[HPC-TARGET-PATH]-------------------------------------------------------------
+% paHPCstudy_asW     = 'X:\Imaging\Paul_DTI\AG_Penack_ICANS'  ;% CHARITE-HPC-TARGET-path as seen from WINDOWS (asW)
+paHPCstudy_asW       = 'M:\Imaging\DTI\AG_Mueller_Mainz_revis'  ;% BIH-HPC-TARGET-path as seen from WINDOWS (asW)
+%% ------------[DTI_export4mrtrix-path]------------------------------------------------------------
+% [painDat]: WINDOWS-folder withINPUT-data for DTI-processing ; form ["studypath"+"DTI_export4mrtrix"+"dat"]
+painDat  = fullfile( 'H:\Daten-2\Imaging\Paul\data1\AG_Mueller_Mainz_revis'    ,...
+    'DTI_export4mrtrix');
+%% ------------[jobname]-------------------------------------
+bash.jobName       = 'mue'          ; % arbitrary name of jobname in bashfile (no space, no sepcial characters,short)
+% --------------------------------------------------------------------------
+
+%% ______ animals to export to HPC-CLUSTER and USE in batch(s) (use "all" or a numeric vector) ____________
+p.numBatchfiles    = 1        ; %number of batchfiles, each batchfile process a subset of animals (default: 1 )
+p.animals          = 'all'    ;%animals to copy to HPC: 'all': all inimals from "painDat"-dir
+% p.animals        = [1:2]    ;%animals to copy  to HPC: 'all': all inimals from "painDat"-dir, or numeric array ; examples: [1 2 4], [4] or [4,7:10]
+
+% ----------------[other batch-parameter]--------
+bash.jobTime       = '48:00:00'   ; % max-limit on total HPC run time: example: "22:00:00" for 22hours; NOTE: max-allowd time is restricted to 48h ("48:00:00")  ...The 7 days ("7-00") option does not work anymore on our HPC
+bash.jobCPUs       = 48           ; % number of CPUs (cores) per task'; number of CPUs (50 seems to be ok, 120 seems to be a bit better but maybe you must wait to obtain the ressources)
+p.copydirs         = 1            ; % copy the data to HPC: [1] yes, [0] no
+p.overwriteDirs    = 0            ; % force to overwrite data on HPC: [1]yes, [0] no, if folder exist do not copy data
+% --------OTHER PARAMS--------------
+p.showBatch        = 0                                                                ; % show batch in extra MATALB-window: [1]yes,[0]no
+% ----the following applies only if "p.transferBatch" is "1"
+p.transferBatch    = 1;                                                               ; % [0,1]transfer batchfile to HPC; [0]no just show batch(copy/nPaste); [1]yes, write batch(sh-file) to HPC-cluster
+p.makeExecutable   = 1;                                                               ; % make shellscript executable ('chmod' starter shellscript)
+p.start_shfile     = 'run_mrtrix.sh'                                                  ; % shellscript linked in the HPC-batchfile: this file is executed from the starting shellscript (previously:  'rat_exvivo_complete_7expmri.sh' or 'mouse_dti_complete_7texpmri.sh')
+% p.condaEnvironment = '/sc-projects/sc-proj-agtiermrt/Daten-2/condaEnvs/dtistuff'      ; % name of the conda-environment (containing mrtrix,fsl,ants); otherwise leave empty ('')
+
+%% ==============================================================
+% HPC-SPECIFIC CONFIGURATION
+% Automatically determined from p.HPC_hostname
+% ==============================================================
+switch lower(p.HPC_hostname)
+    % ==========================================================
+    case {'s-sc-frontend1.charite.de', 's-sc-frontend2.charite.de'}
+        % ==========================================================
+        p.HPC_name = 'charite';
+        % Storage paths
+        p.paHPC_asW = 'X:\';
+        p.paHPC     = '/sc-projects/sc-proj-agtiermrt/Daten-2';
+        % SLURM
+        bash.partition = 'com{{}}pute';
+        % Conda
+        p.condaInit = 'source /etc/profile.d/conda.sh';
+        p.condaEnvironment = ...
+            '/sc-projects/sc-proj-agtiermrt/Daten-2/condaEnvs/dtistuff';
+        % ==========================================================
+    case 'hpc-login-1-public.cubi.bihealth.org'
+        % ==========================================================
+        p.HPC_name = 'BIH';
+        % Storage paths
+        p.paHPC_asW = 'M:\';
+        p.paHPC     = '/data/cephfs-1/work/groups/infante';
+        % SLURM
+        bash.partition = 'medium';
+        % Conda
+        p.condaInit = 'source ~/.bashrc';
+        p.condaEnvironment = '"$DTISTUFF"';
+        % ==========================================================
+    otherwise
+        % ==========================================================
+        error('Unknown HPC hostname: %s', p.HPC_hostname);
+end
+
+%% =======[FOR CHARITE: DO NOT MODIFY THE FOLLOWING PARAMTERS!!!, otherwise specify 'p.paHPCstudy_asL' ]========================================
+% p.paHPC            = '/sc-projects/sc-proj-agtiermrt/Daten-2'  ; % MAIN-DIR on HPC to store the data (as seen from LINUX; "asL")
+% p.paHPC            = '/data/cephfs-1/work/groups/infante/Imaging/DTI/'  ; % MAIN-DIR on HPC to store the data (as seen from LINUX; "asL")
+p.paHPCstudy_asL   = []                                        ;% for CHARITE: keep empty otherwise specify the target-folder on HPC ..(as seen from LINUX; "asL")
+p.paBackup         = 'H:\Daten-2\Imaging\BACKUP_DTI'           ; % backupfolder: essential data can be stored there after processing
+
+%% ========================================================================
+%% #ka  ___ internal stuff ___
+%% ========================================================================
+[~,subdir]=fileparts(painDat);
+if strcmp(subdir,'dat')==0
+    painDat=fullfile(painDat,'dat');
+end
+if isempty(p.paHPCstudy_asL)
+    [isplit1 fileseps1]=strsplit(paHPCstudy_asW,  paHPCstudy_asW(min(regexpi(paHPCstudy_asW,'[\\/]'))) ); %split
+    [isplit2 fileseps2]=strsplit(p.paHPC,  p.paHPC(min(regexpi(p.paHPC,'[\\/]')))) ;
+    p.paHPCstudy_asL=strjoin([p.paHPC isplit1(2:end)], fileseps2{1});
+end
+[~,studyname]=fileparts(paHPCstudy_asW);
+
+%% =====================================================================
+%%  [PART-2] copy data to HPC-storage
+%% =====================================================================
+[dirs] = spm_select('FPList',painDat,'dir','.*');
+dirs=cellstr(dirs);
+if ischar(p.animals) && strcmp(p.animals,'all')%
+    animal_ids=1:length(dirs);
+else%numeric
+    animal_ids=p.animals;
+end
+if p.copydirs==1
+    iscoping=0;
+    mkdir(paHPCstudy_asW);
+    for i=1:length(dirs)
+        if  ~isempty(find(animal_ids==i)) ;% if animalID is specified
+            Sdir=dirs{i};
+            [pa,animal]=fileparts(Sdir);
+            Tdir=fullfile(paHPCstudy_asW,'data', [ 'a' pnum(i,3)],animal);
+            if exist(Tdir)~=7 || p.overwriteDirs==1
+                disp([ 'copying data: '  '[a' pnum(i,3) '] - "' animal  '"   ...wait..' ]);
+                copyfile(Sdir,Tdir,'f');
+                iscoping=1;
+            end
+        end %animalID-match
+    end%animal
+    if iscoping==1
+        disp('copy dirs...DONE!');
+    end
+end
+
+%% =====[write source-file to HPC]==========================================
+sf.source=fullfile(fileparts(fileparts(painDat)),'dat');
+l={};
+l{end+1,1}=['[source]'           sf.source  ];
+l{end+1,1}=['[backup]'           p.paBackup ];
+l{end+1,1}=['[hostname]'         p.HPC_hostname ];
+l{end+1,1}=['[HPC_name]'         p.HPC_name      ];
+l{end+1,1}=['[HPCtargetdirWin]'  paHPCstudy_asW ];
+l{end+1,1}=['[HPCtargetdirUnix]' p.paHPCstudy_asL ];
+sourcefile=fullfile(paHPCstudy_asW,'source.txt' );
+pwrite2file(sourcefile,l);
+% =====[write source-file  also to study's DTI-folder]========================
+dtipath      =fullfile(fileparts(sf.source),'DTI');
+sourcefileDTI=fullfile(dtipath,'source.txt' );
+pwrite2file(sourcefileDTI,l);
+
+% ==============================================
+%% [PART-3] make animal-batch
+% ===============================================
+space=repmat(' ',[1 10]);
+bash.nodes    =1;
+% =====get animal folders===============================
+padat=fullfile(paHPCstudy_asW,'data');
+[dirs] = spm_select('List',padat,'dir','^a.*');
+animals=cellstr(dirs);
+if length(animals)<p.numBatchfiles
+    error('more batchfiles than animals...reduce "p.numBatchfiles" ');
+end
+%% =====get number of animals per charge ==========
+chargeIndex=[1:length(animals)]';
+n = ceil(numel(animals)/p.numBatchfiles);
+p.chargeIndex = reshape([chargeIndex;nan(mod(-numel(chargeIndex),n),1)],n,[]);
+%% ===============================================
+for ss=1:p.numBatchfiles
+    if p.numBatchfiles==1
+        addnum='';
+    else
+        addnum=num2str(ss);
+    end
+    p.batchFilename    = ['batch_' bash.jobName addnum '.sh']       ;%filename of the batch-file (sh-file)
+    ChargeIDX=unique(p.chargeIndex(:,ss));    % create arrayID
+    ChargeIDX(isnan(ChargeIDX))=[];
+    ChargeIDX=intersect(ChargeIDX,animal_ids);
+    if length(ChargeIDX)==1
+        bash.array=[num2str(ChargeIDX) ];
+    else
+        if any(diff(ChargeIDX)~=1) % not-consecutive numbers
+            bash.array= regexprep(strjoin(cellstr(num2str(ChargeIDX)),','),'\s+','');
+        else %consecutive numbers
+            bash.array=[num2str(min(ChargeIDX)) '-' num2str(max(ChargeIDX))];
+        end
+    end
+    % --- potential parameters for slurm batch on BIH-HPC  ---
+    % #!/bin/bash
+    % #SBATCH --job-name=mue
+    % #SBATCH --output=mue.o%A_%a
+    % #SBATCH --error=mue.e%A_%a
+    % #SBATCH --partition=medium
+    % #SBATCH --constraint=cascadelake
+    % #SBATCH --nodes=1
+    % #SBATCH --ntasks=1
+    % #SBATCH --cpus-per-task=48
+    % #SBATCH --hint=nomultithread
+    % #SBATCH --mem=200G
+    % #SBATCH --time=48:00:00
+    % #SBATCH --array=1-5
+    %% ===============================================
+    o = {};
+    o{end+1,1} = '#!/bin/bash';
+    o{end+1,1} = ['#SBATCH --job-name='      bash.jobName addnum            '        #Specify job name'];
+    o{end+1,1} = ['#SBATCH --output='        bash.jobName addnum '.o%A_%a'   '        #FileName of output with %A(jobID) and %a(array-index);(alternative: .o%j)'];
+    o{end+1,1} = ['#SBATCH --error='         bash.jobName addnum '.e%A_%a'   '        #FileName of error with %A(jobID) and %a(array-index);alternative: .e%j)'];
+    o{end+1,1} = '';
+    o{end+1,1} = ['#SBATCH --partition='     bash.partition                 '        # Specify partition name'];
+    if strcmp(p.HPC_name,'BIH')
+        o{end+1,1}=  ['#SBATCH --constraint=cascadelake # Restrict job to nodes with Intel Cascade Lake CPU'];
+    end
+    o{end+1,1} = ['#SBATCH --nodes='         num2str(bash.nodes)             '        # Specify number of nodes'];
+    if strcmp(p.HPC_name,'BIH')
+        o{end+1,1}=  ['#SBATCH --ntasks=1'];
+        o{end+1,1}=  ['#SBATCH --hint=nomultithread'];
+        o{end+1,1}=  ['#SBATCH --mem=200G'];
+        
+    end
+    o{end+1,1} = ['#SBATCH --cpus-per-task=' num2str(bash.jobCPUs)           '        # Specify number of CPUs (cores) per task'];
+    o{end+1,1} = ['#SBATCH --time='          bash.jobTime                   '        # Set a limit on the total run time; example: 22:00:00(22hours) or 7-00(7days)'];
+    o{end+1,1} = ['#SBATCH --array='         bash.array                     '        # Specify array elements (indices), i.e. indices of parallel processed dataSets'];
+    % =========[older conda-initialization routines]=====
+    % ['eval "$(conda shell.bash hook)"               # Connect Conda with the bash shell']
+    % ['eval "$(/opt/conda/bin/conda shell.bash hook)" # Conda initialization in the bash shell']
+    % =========[HPC-specific conda initialization and exports]=====
+    oconda = {};
+    if ~isempty(p.condaEnvironment)
+        oconda={
+            [p.condaInit                          '    # Conda initialization in the bash shell' ]
+            ['conda activate ' p.condaEnvironment '    # Activate conda virtual environment']
+            ['export MRTRIX_NTHREADS=$SLURM_CPUS_PER_TASK']
+            ['export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK']
+            };
+    end
+    o = [o; oconda;];
+    
+    if strcmp(p.HPC_name,'BIH')
+        %         # ========= Hardware and resource information =========
+        o{end+1,1} = ['export MRTRIX_NTHREADS=$SLURM_CPUS_PER_TASK'];
+        o{end+1,1} = [''];
+        o{end+1,1} = ['# ========= Hardware and resource information ========='];
+        o{end+1,1} = ['echo "Hostname: $(hostname)"'];
+        o{end+1,1} = ['echo "Start time: $(date)"'];
+        o{end+1,1} = ['echo "Allocated CPUs: $SLURM_CPUS_PER_TASK"'];
+        o{end+1,1} = ['echo "MRtrix threads: $MRTRIX_NTHREADS"'];
+        o{end+1,1} = ['echo "CPU affinity:"'];
+        o{end+1,1} = ['grep Cpus_allowed_list /proc/self/status'];
+        o{end+1,1} = ['lscpu'];
+        o{end+1,1} = [''];
+    end
+    %% ==========[make animalList at the end]=====================================
+    pastudylx   =p.paHPCstudy_asL;
+    padatlx     =[pastudylx '/data'];
+    pascriptslx =[pastudylx '/shellscripts'];
+    animalsExplicitName={};
+    for i=1:length(animals)
+        animalpath=fullfile(padat, animals{i});
+        [dirs] = spm_select('List',animalpath,'dir','^20.*');
+        animalsExplicitName{i,1}=dirs;
+    end
+    scriptname =p.start_shfile;
+    ChargeIDX=p.chargeIndex(:,ss);
+    ChargeIDX(isnan(ChargeIDX))=[];
+    r={};
+    r{end+1,1} = ['# ========= Animal processing ========='];
+    r{end+1,1}=['animalID=$(printf "%03d" $SLURM_ARRAY_TASK_ID)'     '                #obtain SLURM-array-ID ']; % extract
+    r{end+1,1}=['cd ' padatlx '/' 'a$animalID' ];
+    r{end+1,1}=['./../../shellscripts/' scriptname]; %eval script
+    r{end+1,1}='';
+    r{end+1,1}='echo "End time: $(date)"';
+    r{end+1,1}='';
+    r{end+1,1}=['# ===================================================='];
+    r{end+1,1}=['#   INFOS:    DIRS   &   ANIMAL NAMES   '];
+    r{end+1,1}=['# ===================================================='];
+    for i=1:length(ChargeIDX)
+        animalIDtrunk=regexprep(animals{ChargeIDX(i)},'^a',''); %truncated animalID
+        if ~isempty(find( animal_ids==str2num(animalIDtrunk) )); %use only this animals
+            r{end+1,1}=['# ___ animal ['  animals{ChargeIDX(i)} ']: "'  animalsExplicitName{ChargeIDX(i)} '" ___'];;
+        end
+    end
+    s=[o; r];
+    %% ==== display batch ===========================================
+    if p.showBatch==1
+        if p.numBatchfiles==1;         uhelp(s);
+        else                 ;         uhelp(s,1);
+        end
+        msg={...
+            '-you can copy the content of this window to a file on the HPC cluster'
+            '- make it executable: cmod +x "mybatch.sh"'
+            '- and run it via: sbatch "mybatch.sh"'
+            'on the HPC-cluster'
+            '<br>'
+            };
+        addNote(gcf,'text',msg,'pos',[0.1 .05  .85 .2],'head','Note: HPC-batch','mode','single');
+    end
+    % ==============================================
+    %%  [4] write batch-file local
+    % ===============================================
+    batchfilename=fullfile(pwd,p.batchFilename);
+    disp(['..writing batch-file to local,current working Dir']);
+    pwrite2file(batchfilename,s);
+    if p.transferBatch==0; return; end
+    % ==============================================
+    %%  [4] transfer batch-file to HPC
+    % via SSH/SFTP/SCP For Matlab (v2)-package
+    % ===============================================
+    %e=which('scp_simple_put');
+    %if isempty(e) % add package to path
+    %    addpath(genpath('_paul_temp_doNotDelete'));
+    %end
+    [batchPath bathNameTmp batchExt]=fileparts(batchfilename);
+    batchName=[bathNameTmp batchExt];
+    % --------------------------------
+    % [4.1] get username and password
+    if ss==1
+        [p.login p.password] = logindlg('Title','HPC-cluster');
+        if isempty(p.login) | isempty(p.password)
+            cprintf('*[1 0 0]',['transfering batchfile to HPC aborted (no username/password provided)' '\n']);
+            return
+        end
+        global mpw
+        mpw.login =p.login;
+        mpw.password=p.password;
+    end
+    % --------------------------------
+    % [4.2] transfer batchfile
+    % delete file
+    cmd=['rm ' batchName];
+    command_output = ssh2_simple_command(p.HPC_hostname,p.login,p.password,cmd);
+    % transfer file via sftp_simple_put
+    msg=sftp_simple_put(p.HPC_hostname,p.login,p.password,batchName,'',batchPath);
+    % --------------------------------
+    % [4.3] verify tranfer
+    cmd=['[ -f ' batchName  ' ] && echo "File exist" || echo "File does not exist"'];
+    command_output = ssh2_simple_command(p.HPC_hostname,p.login,p.password,cmd);
+    if strfind(strjoin(command_output,char(10)),'File exist')
+        cprintf('*[0 .5 0]',['file(' num2str(ss) ') "' batchName '" successfully transfered to HPC-cluster ' '\n']);
+    else
+        cprintf('*[1 0 0]',['failed to transfer file "' batchName '" to HPC-cluster! ' '\n']);
+    end
+    % --------------------------------
+    % [4.4] make executable
+    if p.makeExecutable==1
+        % command_output = ssh2_simple_command(p.HPC_hostname,p.login,p.password,['ls -la ' batchName]);
+        cmd=['chmod +x ' batchName ';' ['ls -la ' batchName]  ];
+        command_output = ssh2_simple_command(p.HPC_hostname,p.login,p.password,cmd);
+        if length(strfind(command_output{1}(1:10),'x'))>0
+            cprintf('*[0 .5 0]',['file(' num2str(ss) ') "' batchName '" now is executable  ' '\n']);
+            disp([' info: ' strjoin(command_output,char(10))]);
+        else
+            cprintf('*[1 0 0]',['failed to make file "' batchName '" executable!  ' '\n']);
+        end
+    end
+end %ss several shell-files
+disp('Done!');
+
+
+
+
+
+%% #################################################
+% pipeline
 % Estimate T1 maps from Variable Flip Angle (VFA)
 % Estimate quantitative T1 maps from Variable Flip Angle (VFA) MRI data using the ROCKETSHIP toolbox.
 % 

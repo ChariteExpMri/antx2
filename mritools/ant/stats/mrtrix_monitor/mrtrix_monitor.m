@@ -689,7 +689,9 @@ if  strcmp(task,'listbashfiles')
     %  set_slurmstatus(1,'wait: get bashfiles');
     waitspin(1,'..get bashfiles..','');
     hb=findobj(hf,'tag','batchfile_list');
-    o=getHPCstatus(p,'cmd','ls *.sh');
+    %o=getHPCstatus(p,'cmd','ls *.sh'); 
+    o = getHPCstatus(p,'cmd',['find ~ -maxdepth 1 -type f -name ''*.sh'' -size -100k ' ...
+        '-exec grep -q ''^#SBATCH'' {} \; -printf ''%f\n''']);
     li=o.msg;
     li=cellstr(li);
     set(hb,'string',li,'visible','on');
