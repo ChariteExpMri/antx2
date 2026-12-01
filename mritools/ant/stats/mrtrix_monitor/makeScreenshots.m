@@ -22,8 +22,11 @@ pain          = fullfile(pastudy, 'data');
 %% =====[linux-path ]==========================================
 % pa_lnx_main = '/mnt/sc-project-agtiermrt/Daten-2/Imaging/Paul_DTI' ;
 % pa_lnx_data = [pa_lnx_main '/' studyname '/' 'data'];
-
-pa_lnx_data=strrep([v.HPCtargetdirUnix '/' 'data'],'/sc-projects/sc-proj-agtiermrt/' ,'/mnt/sc-project-agtiermrt/');
+if ~isempty(strfind(v.HPC_hostname, 'bihealth'))
+    pa_lnx_data = strrep([v.HPCtargetdirUnix '/' 'data'], '/data/cephfs-1/work/groups/infante/', '/mnt/bih-infante/');
+else
+    pa_lnx_data=strrep([v.HPCtargetdirUnix '/' 'data'],'/sc-projects/sc-proj-agtiermrt/' ,'/mnt/sc-project-agtiermrt/');
+end
 
 %% ======[credentials]=========================================
 p.host   = 's-mfz-csb-cpu02'   ;%LINUX-server.charite.de'
