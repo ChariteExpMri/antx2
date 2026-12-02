@@ -650,14 +650,37 @@ end
 %%   transform other slices
 % ===============================================
 fprintf(' running Transformix..');
-b2=zeros(size(b));
-for i=1 :size(b,3)
-    [loga ,cc,slog] = evalc('transformix(b(:,:,i),v2);');
-    b2(:,:,i)   =cc;
-    % [cc,slog] = transformix(b(:,:,i),v2);
-   
+b2 = zeros(size(b));
+for i = 1:size(b,3)
+    for attempt = 1:5
+        try
+            [loga,cc,slog] = evalc('transformix(b(:,:,i),v2);');
+            break
+        catch ME
+            if ~isempty(strfind(ME.message,'already exists. odd')) ...
+                    && attempt < 5
+                fprintf('\n Transformix: retry %d/4\n',attempt);
+                pause(0.2);
+            else
+                rethrow(ME);
+            end
+        end
+    end
+    b2(:,:,i) = cc;
 end
 fprintf('\n');
+
+
+
+% fprintf(' running Transformix..');
+% b2=zeros(size(b));
+% for i=1 :size(b,3)
+%     [loga ,cc,slog] = evalc('transformix(b(:,:,i),v2);');
+%     b2(:,:,i)   =cc;
+%     % [cc,slog] = transformix(b(:,:,i),v2);
+%    
+% end
+% fprintf('\n');
 
 % ==============================================
 %%   permute DIMS back
