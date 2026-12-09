@@ -885,7 +885,12 @@ slicenr_target=p.targetSlice;
 %%   write nifti
 % ===============================================
 % p.sourceSlice=2
+% try
 spacemm_target=spacemm(slicenr_target-p.sourceSlice+1);
+% catch
+%   spacemm_target=spacemm(slicenr_target);  
+% end
+
 
 % umgekehrt: das 10.slice soll 0 sein --> origin??? % -10*0.75  % 10.slice*voxsize
 coxmm=v1(9);

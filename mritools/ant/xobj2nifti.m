@@ -450,11 +450,7 @@ set(gcf,'numbertitle','off',...
 for i=1:N
     if vec(i)==0;           continue  ;   end
     %________________________________________________
-    % i=2
-    
-    
-    
-    
+    % i=2   
     ca=single(rot90(a2));
     v=b2;
     eval(ff{i});
@@ -463,10 +459,12 @@ for i=1:N
     axes(hs(i));
     imagesc(ca); % colormap gray
     hold on;
-    % contour(ca,'color','w')
-    contour(cb,'color','r');
-    axis off;
-    
+    %     contour(cb,'color','r');
+    cl = get(gca,'CLim');  % save original color limits
+    contour(double(cb),[0.5 0.5],'LineColor','r','LineWidth',1);
+    set(gca,'CLim',cl);    % restore original color limits
+
+    axis off
     yl=ylim;
     xl=xlim;
     yl=round(yl(2));

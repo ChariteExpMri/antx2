@@ -565,6 +565,24 @@ updatecolumnlist; %update list
 % setappdata(hf,'ctrlPressed',false);
 
 
+function boldSections(jCodePane)
+u=get(gcf,'userdata')
+jCodePane=u.jCodePane
+doc = jCodePane.getStyledDocument;
+txt = char(jCodePane.getText);
+
+[s,e] = regexp(txt,'(?m)^[ \t]*%%[^\r\n]*');
+
+attr = javax.swing.text.SimpleAttributeSet;
+javax.swing.text.StyleConstants.setBold(attr,true);
+
+for i = 1:numel(s)
+    doc.setCharacterAttributes(s(i)-1,e(i)-s(i)+1,attr,false);
+end
+
+
+
+
 function mouseCB(src, ev)
 % jPopup = src.getComponentPopupMenu;
 isAlt = bitand(ev.getModifiersEx,  java.awt.event.InputEvent.ALT_DOWN_MASK) ~= 0;
