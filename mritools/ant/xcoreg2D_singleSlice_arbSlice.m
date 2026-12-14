@@ -40,9 +40,17 @@
 %                   -either rigid,affine or Bspline,
 %                   -use a single parameterfile or a set of parmaeterfiles (order is important)
 % 
-% 'useRotationFullsearch'
-
-%
+% 'useRotationFullsearch' The FullSearch optimizer performs an exhaustive search over a predefined range
+%                     of rotation angles (−180° to +180° in steps of 5°). For each angle, the similarity
+%                     between fixed and moving images is evaluated using mutual information. The rotation 
+%                     yielding the highest mutual information is selected as the initial transformation for 
+%                     subsequent rigid registration. This approach reduces the risk of convergence to local minima 
+%                     and enables robust registration of images with large initial rotational misalignments
+%                     [0] no,
+%                     [1] yes
+%                    -default: [0]; 
+%                    -you may use it together with paramterfile 'parameters_Rigid2D_MI.txt'
+% 
 % 'interpOrder'     -used image interpolation/interpolation order
 %                     [0] nearest neighbour,
 %                     [1] bilinear interpolation
@@ -106,10 +114,21 @@
 % z.isParallel                = [0];                                        % % parallel processing over sourceFile , {0|1|2}; default: [0]
 % z.MaximumNumberOfIterations = [];                                         % % number of iterations (if empty use number of iterations as specified in parameter-file)
 % xcoreg2D_singleSlice_arbSlice(0,z);
-
-
-
-%
+%% #ba [ EXAMPLE-2]
+%% rigid register single 2d-slice adc to slice-20 of t2.ni, and apply to an adc-mask
+%% here we use 'useRotationFullsearch' because of large initial rotational misalignments 
+% z=[];
+% z.targetFile                = { 't2.nii' };          % % target image (single 3D-NIFTI-file)
+% z.sourceFile                = { 'test_adc.nii' };    % % source images (single 3D-NIFTI-file)
+% z.applyFile                 = { 'test_adc_mask.nii' }; %apply to all c_T1rho_2DG*-files       % % apply images  (1/more 3D-NIFTI-files)
+% z.targetSlice               = 20;                             % % slice of target  to register (3rd dimension)
+% z.sourceSlice               = [1];                            %use 1st slice of c_T1rho_2DG  for 2D-registration   % % slice of source  to register (3rd dimension)
+% z.parameterFiles           = { which('Par0034rigid_2D.txt') };% % Elastix-2D-paramer-files (rigid,affine or Bspline), single or multiple file
+% % z.parameterFiles          = { which('parameters_Rigid2D.txt') };     % % Elastix-2D-paramer-files (rigid,affine or Bspline), single or multiple files
+% %z.parameterFiles           = { which( 'parameters_Rigid2D_MI.txt') }; % % Elastix-2D-paramer-files (rigid,affine or Bspline), single or multiple files
+% z.useRotationFullsearch     = [1];                   % % performs an exhaustive search over predefined range of rotation angles                                                                         
+% xcoreg2D_singleSlice_arbSlice(0,z); 
+% 
 %
 %% #m RE-USE BATCH: see 'anth' [..anthistory] -variable in workspace
 %
@@ -667,8 +686,8 @@ end
 % % ===============================================
 % % [cc,slog] = transformix(bb,v2.TransformParametersFname);
 % % [loga ,cc,slog] = evalc('transformix(bb,v2.TransformParametersFname)');
-% %applyfile='F:\data8\sch�nke_2dregistration\dat\20231117PM_hypothermia_2DG_PME000651_2DG\t2anat_slice.nii'
-% % applyfile='F:\data8\sch�nke_2dregistration\dat\20231117PM_hypothermia_2DG_PME000651_2DG\t2anat.nii'
+% %applyfile='F:\data8\schönke_2dregistration\dat\20231117PM_hypothermia_2DG_PME000651_2DG\t2anat_slice.nii'
+% % applyfile='F:\data8\schönke_2dregistration\dat\20231117PM_hypothermia_2DG_PME000651_2DG\t2anat.nii'
 %
 % applyfile=p.source;
 % hx=spm_vol(applyfile);
@@ -804,8 +823,8 @@ function trafo_applyImages(p,ii)
 % ===============================================
 % [cc,slog] = transformix(bb,v2.TransformParametersFname);
 % [loga ,cc,slog] = evalc('transformix(bb,v2.TransformParametersFname)');
-%applyfile='F:\data8\sch�nke_2dregistration\dat\20231117PM_hypothermia_2DG_PME000651_2DG\t2anat_slice.nii'
-% applyfile='F:\data8\sch�nke_2dregistration\dat\20231117PM_hypothermia_2DG_PME000651_2DG\t2anat.nii'
+%applyfile='F:\data8\schönke_2dregistration\dat\20231117PM_hypothermia_2DG_PME000651_2DG\t2anat_slice.nii'
+% applyfile='F:\data8\schönke_2dregistration\dat\20231117PM_hypothermia_2DG_PME000651_2DG\t2anat.nii'
 
 
 % make temp_dir and copy trafoFile to this folder
