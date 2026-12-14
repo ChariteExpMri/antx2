@@ -474,7 +474,7 @@ for i=1:size(snum,1)
         rsavenii(fsource,hb2,b2);
         
         %% reslice 2D
-        rreslice2target(fsource, ftarget, fsource, g.InterpOrder    ,hb.dt);   % # hb.dt
+        %rreslice2target(fsource, ftarget, fsource, g.InterpOrder    ,hb.dt);   % # hb.dt
         
         if ~isempty(pfile)
             % ==============================================
@@ -541,7 +541,7 @@ for i=1:size(snum,1)
             rsavenii(fapply,hc2,c2);
             
             %% reslice 2D
-            rreslice2target(fapply, ftarget, fapply,g.InterpOrder,hc.dt);   % # hb.dt
+            %rreslice2target(fapply, ftarget, fapply,g.InterpOrder,hc.dt);   % # hb.dt
             
             
             if ~isempty(pfile)
