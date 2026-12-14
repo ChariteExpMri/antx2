@@ -39,6 +39,9 @@
 % 'parameterFiles'  -Elastix-2D-parameter-files
 %                   -either rigid,affine or Bspline,
 %                   -use a single parameterfile or a set of parmaeterfiles (order is important)
+% 
+% 'useRotationFullsearch'
+
 %
 % 'interpOrder'     -used image interpolation/interpolation order
 %                     [0] nearest neighbour,
@@ -186,10 +189,10 @@ p={...
     
     % 'sliceDimension'   3          'slice is taken from this dimension {1|2|3}; default: [3]'  { 1 2 3}
     %---------
-    'parameterFiles'   parameterFiles 'Elastix-2D-paramer-files (rigid,affine or Bspline), single or multiple files'  {@getparmfiles }
-    
-    'interpOrder'  'auto'    'interpolation: [0] nearest neighbour, [1] bilinear interpolation, [3] spline interpolation, order 3, ["auto"] to autodetect interpolation order' {'auto',0,1,2,3,4,5}'
-    'prefix'       'c_'       'file prefix of the output file (if empty, "c_" is used  )'   {'c' 'c_'}
+    'parameterFiles'          parameterFiles 'Elastix-2D-paramer-files (rigid,affine or Bspline), single or multiple files'  {@getparmfiles }
+    'useRotationFullsearch'   [0]      'performs an exhaustive search over predefined range of rotation angles '  'b'
+    'interpOrder'            'auto'    'interpolation: [0] nearest neighbour, [1] bilinear interpolation, [3] spline interpolation, order 3, ["auto"] to autodetect interpolation order' {'auto',0,1,2,3,4,5}'
+    'prefix'                 'c_'       'file prefix of the output file (if empty, "c_" is used  )'   {'c' 'c_'}
     
     'inf2997'     '' '' ''
     'cleanup'      [1]       'do cleanup. Remove temporary processing folder, {0|1|2}; default: [1]'  {0 1 2}
@@ -529,6 +532,15 @@ for i=1:length(paramFile0)
 end
 disp([ '  ..MaximumNumberOfIterations: ['  num2str(chk__NO_iterations) ']' ]);
 
+%% =====[fullsearch-file "rigid2D_FullSearch"]==========================================
+if isfield(p,'useRotationFullsearch') && p.useRotationFullsearch==1
+    pf_fullsearch0=which('rigid2D_FullSearch.txt');
+    pf_fullsearch =fullfile(paoutParamfiles,'rigid2D_FullSearch.txt');
+    copyfile(pf_fullsearch0,pf_fullsearch,'f');
+    paramFile=[pf_fullsearch; paramFile(:)];
+    disp('..using fullsearch');
+end
+
 
 % ==============================================
 %%   run elastix
@@ -568,12 +580,6 @@ trfile=cellstr(trfile);
 %  v=mhd_read_header(mhdfile)
 
 %% ===============================================
-
-% ==============================================
-%%
-% ===============================================
-
-
 h1=spm_vol(f1);
 % h2=spm_vol(im)
 % h2=spm_vol(f2)

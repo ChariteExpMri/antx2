@@ -1,0 +1,62 @@
+// ============================================================
+// 2D rigid registration using FullSearch
+// ADC --> TurboRARE
+// Rotation search: -180 to +180 degrees
+// Angular step: 5 degrees
+// ============================================================
+// **************** Image properties **************************
+(FixedInternalImagePixelType "float")
+(MovingInternalImagePixelType "float")
+(FixedImageDimension 2)
+(MovingImageDimension 2)
+(UseDirectionCosines "true")
+// **************** Main components ***************************
+(Registration "MultiResolutionRegistration")
+(Interpolator "BSplineInterpolator")
+(ResampleInterpolator "FinalBSplineInterpolator")
+(Resampler "DefaultResampler")
+(FixedImagePyramid "FixedRecursiveImagePyramid")
+(MovingImagePyramid "MovingRecursiveImagePyramid")
+
+(Optimizer "FullSearch")
+(Transform "EulerTransform")
+(Metric "AdvancedMattesMutualInformation")
+
+// **************** Transformation ****************************
+(AutomaticScalesEstimation "false")
+(Scales 1.0 1.0 1.0)
+(AutomaticTransformInitialization "true")
+(AutomaticTransformInitializationMethod "GeometricalCenter")
+(HowToCombineTransforms "Compose")
+
+// **************** Rotation search ***************************
+// Parameter index 0: rotation in radians
+// Parameter index 1: translation X
+// Parameter index 2: translation Y
+
+(FullSearchSpace0 "rotation" 0 -3.141592653589793 3.141592653589793 0.08726646259971647)
+
+// **************** Similarity measure ************************
+(NumberOfHistogramBins 32)
+(ErodeMask "false")
+// **************** Multiresolution ***************************
+(NumberOfResolutions 1)
+(ImagePyramidSchedule 1 1)
+
+// **************** Image sampling ****************************
+(ImageSampler "Full")
+(NewSamplesEveryIteration "false")
+(CheckNumberOfSamples "true")
+(RequiredRatioOfValidSamples 0.25)
+// **************** Interpolation *****************************
+(BSplineInterpolationOrder 1)
+(FinalBSplineInterpolationOrder 1)
+(DefaultPixelValue 0)
+// **************** Output ************************************
+(WriteResultImage "true")
+(ResultImagePixelType "float")
+(ResultImageFormat "nii")
+(WriteIterationInfo "true")
+//(WriteTransformParametersEachResolution "true")
+
+

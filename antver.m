@@ -1263,10 +1263,13 @@
 % #wb 30 Nov 2026 (13:22:41)
 % [DWI-processing on BIH-HPC]: added script to SNIPS to export DWI-data and bash-script to BIH-HPC
 % --> see: type snips, than on left side see pipeline/DWI-analysis EXPORT TO BIH-HPC
+% #wb 14 Dec 2026 (16:17:04)
+% #k [xcoreg2D_singleSlice_arbSlice.m] #n : added parameter "useRotationFullsearch" in case of large initial rotational misalignments
 % 
 % 
 % 
-
+% 
+% 
 
 
 %% ===============================================

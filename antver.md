@@ -1,5 +1,5 @@
 ## **ANTx2 Modifications**
- &#x1F34E; last modification:   30 Nov 2026 (13:22:41)  
+ &#x1F34E; last modification:   14 Dec 2026 (16:17:04)  
     
  &#8658; Respository: <a href= "https://github.com/ChariteExpMri/antx2">GitHub:github.com/ChariteExpMri/antx2</a>   
  &#8658; Tutorials: <a href= "https://chariteexpmri.github.io/antxdoc/">https://chariteexpmri.github.io/antxdoc/</a>   
@@ -7,6 +7,9 @@
     
     
 ------------------  
+  &#x1F535;   <ins>**14 Dec 2026 (16:17:04)**</ins>  
+   __[xcoreg2D_singleSlice_arbSlice.m]__ : added parameter "useRotationFullsearch" in case of large initial rotational misalignments  
+<!---->
   &#x1F535;   <ins>**30 Nov 2026 (13:22:41)**</ins>  
   __[DWI-processing on BIH-HPC]__: added script to SNIPS to export DWI-data and bash-script to BIH-HPC  
   --> see: type snips, than on left side see pipeline/DWI-analysis EXPORT TO BIH-HPC  

@@ -1,0 +1,75 @@
+// ============================================================
+// 2D rigid registration - refinement after FullSearch
+// ADC --> TurboRARE
+// Elastix 4.700
+//
+// Stage 1: FullSearch (global rotation estimation)
+// Stage 2: ASGD (local rotation and translation refinement)
+// ============================================================
+
+
+// **************** Image properties **************************
+(FixedInternalImagePixelType "float")
+(MovingInternalImagePixelType "float")
+(FixedImageDimension 2)
+(MovingImageDimension 2)
+(UseDirectionCosines "true")
+
+// **************** Main Components ***************************
+(Registration "MultiResolutionRegistration")
+(Interpolator "BSplineInterpolator")
+(ResampleInterpolator "FinalBSplineInterpolator")
+(Resampler "DefaultResampler")
+(FixedImagePyramid "FixedRecursiveImagePyramid")
+(MovingImagePyramid "MovingRecursiveImagePyramid")
+
+(Optimizer "AdaptiveStochasticGradientDescent")
+(Transform "EulerTransform")
+(Metric "AdvancedMattesMutualInformation")
+
+// **************** Transformation ****************************
+(AutomaticScalesEstimation "true")
+// IMPORTANT:
+// Disable automatic initialization because the initial
+// transformation is provided by the FullSearch stage.
+
+(AutomaticTransformInitialization "false")
+// Compose FullSearch and ASGD transformations.
+(HowToCombineTransforms "Compose")
+
+// **************** Similarity measure ************************
+(NumberOfHistogramBins 32)
+(ErodeMask "false")
+
+// **************** Multiresolution ***************************
+(NumberOfResolutions 2)
+// Explicit pyramid schedule:
+// coarse --> intermediate --> original resolution
+//(ImagePyramidSchedule 4 4 2 2 1 1)
+(ImagePyramidSchedule 2 2 1 1)
+
+// **************** Optimizer *********************************
+
+(MaximumNumberOfIterations 1000)
+
+// Default step length based on voxel spacing
+// Uncomment only if necessary.
+//(MaximumStepLength 0.1)
+
+
+// **************** Image sampling ****************************
+(NumberOfSpatialSamples 2048)
+(NewSamplesEveryIteration "true")
+(ImageSampler "Random")
+
+// **************** Interpolation *****************************
+(BSplineInterpolationOrder 1)
+// Linear interpolation for quantitative ADC maps.
+// Reduces the risk of interpolation-induced overshooting.
+(FinalBSplineInterpolationOrder 1)
+(DefaultPixelValue 0)
+// **************** Output ************************************
+
+(WriteResultImage "true")
+(ResultImagePixelType "float")
+(ResultImageFormat "nii")
