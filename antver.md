@@ -1,5 +1,5 @@
 ## **ANTx2 Modifications**
- &#x1F34E; last modification:   14 Dec 2026 (16:17:04)  
+ &#x1F34E; last modification:   15 Dec 2026 (16:58:27)  
     
  &#8658; Respository: <a href= "https://github.com/ChariteExpMri/antx2">GitHub:github.com/ChariteExpMri/antx2</a>   
  &#8658; Tutorials: <a href= "https://chariteexpmri.github.io/antxdoc/">https://chariteexpmri.github.io/antxdoc/</a>   
@@ -7,6 +7,11 @@
     
     
 ------------------  
+  &#x1F535;   <ins>**15 Dec 2026 (16:58:27)**</ins>  
+   __[ximportfiles.m]__ : new: Import external files of any format into the corresponding animal folders  
+   using automatic filename matching. Assignments can be reviewed and modified via the GUI.  
+   &#8618; access via ANT-menu: Main/Import files via filename matching  
+<!---->
   &#x1F535;   <ins>**14 Dec 2026 (16:17:04)**</ins>  
    __[xcoreg2D_singleSlice_arbSlice.m]__ : added parameter "useRotationFullsearch" in case of large initial rotational misalignments  
 <!---->

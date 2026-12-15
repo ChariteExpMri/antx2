@@ -1262,9 +1262,15 @@ mh2 = uimenu(mh,'Label',' Import Bruker data',                   'Callback',{@me
  
  mh2 = uimenu(mh,'Label',' Import DATA',                          'Callback',{@menubarCB, 'dataimport'  },  ...
     'userdata',[HSTART 'import NIFTI-files from other external folder(s)' HEND '...to animal-folders of the study']);
-    mh2 = uimenu(mh,'Label',' Import NIFTI via header-replacement',  'Callback',{@menubarCB, 'dataimport2' },  ...
-         'userdata',[HSTART 'replace header of NIFTI-files ' HEND '..using the header of a reference-file']);
-     
+
+mh2 = uimenu(mh,'Label',' Import files via filename matching',     'Callback',{@menubarCB, 'dataimport_filematching'  },  ...
+    'userdata',[HSTART 'Import external files of any format into the corresponding animal folders using automatic filename matching.' ...
+    HEND ' Assignments can be reviewed and modified via the GUI']);
+
+
+mh2 = uimenu(mh,'Label',' Import NIFTI via header-replacement',  'Callback',{@menubarCB, 'dataimport2' },  ...
+    'userdata',[HSTART 'replace header of NIFTI-files ' HEND '..using the header of a reference-file']);
+
 mh2 = uimenu(mh,'Label',' Import ANALYZE (*.obj) files (masks)', 'Callback',{@menubarCB, 'importAnalyzmask' }, ...
     'userdata',[HSTART 'import and convert ANALYZE-files' HEND ' (*.obj) files to NIFTI-files'],'separator','on');
 mh2 = uimenu(mh,'Label',' Import 2D-ANALYZE (*.obj) files (masks)', 'Callback',{@menubarCB, 'importAnalyzmask_2D' }, ...
@@ -2715,8 +2721,21 @@ elseif strcmp(task,'dataimport')
         showcmd(hlpfun);
         return
     end
-    %% ===============================================
     ximport(1);
+    %% ===============================================
+elseif strcmp(task,'dataimport_filematching')
+    if showhelpOnly==1;   %% HELP-PARSER: we need the TARGET-FUNCTION here
+        hlpfun='ximportfiles';
+        return ;
+    end
+    if strcmp(u.mousekey,'right') % cmd
+        hlpfun='ximportfiles.m';
+        showcmd(hlpfun);
+        return
+    end
+    ximportfiles(1);    
+    
+    
     %________________________________________________
 elseif strcmp(task,'dataimport2')
     if showhelpOnly==1;   %% HELP-PARSER: we need the TARGET-FUNCTION here

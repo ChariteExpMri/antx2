@@ -1265,7 +1265,10 @@
 % --> see: type snips, than on left side see pipeline/DWI-analysis EXPORT TO BIH-HPC
 % #wb 14 Dec 2026 (16:17:04)
 % #k [xcoreg2D_singleSlice_arbSlice.m] #n : added parameter "useRotationFullsearch" in case of large initial rotational misalignments
-% 
+% #wb 15 Dec 2026 (16:58:27)
+% #k [ximportfiles.m] #n : new: Import external files of any format into the corresponding animal folders
+%  using automatic filename matching. Assignments can be reviewed and modified via the GUI.
+%  #gw --> access via ANT-menu: Main/Import files via filename matching 
 % 
 % 
 % 
